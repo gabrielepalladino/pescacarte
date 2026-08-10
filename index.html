@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+    <title>Pescata — il tuo mazzo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+         :root {
+            --felt-dark: #0b3d2e;
+            --felt: #0f5132;
+            --felt-light: #146a41;
+            --gold: #c9a227;
+            --gold-bright: #e6c65c;
+            --ivory: #f5efe0;
+            --ink: #1a1a1a;
+            --line: rgba(245, 239, 224, 0.14);
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+            --radius: 14px;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        html,
+        body {
+            height: 100%;
+        }
+        
+        body {
+            background: radial-gradient(circle at 50% 0%, var(--felt-light), var(--felt) 55%, var(--felt-dark) 100%);
+            background-attachment: fixed;
+            color: var(--ivory);
+            font-family: 'Inter', sans-serif;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* subtle felt texture */
+        
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0.5;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+            background-size: 5px 5px;
+            z-index: 0;
+        }
+        
+        header {
+            position: relative;
+            z-index: 1;
+            padding: 28px 20px 18px;
+            text-align: center;
+        }
+        
+        .eyebrow {
+            font-size: 11px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--gold-bright);
+            font-weight: 600;
+            opacity: 0.85;
+        }
+        
+        h1 {
+            font-family: 'Fraunces', serif;
+            font-weight: 700;
+            font-size: clamp(30px, 8vw, 42px);
+            letter-spacing: -0.01em;
+            margin-top: 4px;
+            color: var(--ivory);
+        }
+        
+        h1 em {
+            font-style: italic;
+            color: var(--gold-bright);
+            font-weight: 500;
+        }
+        
+        .subtitle {
+            margin-top: 8px;
+            font-size: 14px;
+            color: rgba(245, 239, 224, 0.65);
+            max-width: 340px;
+            margin-inline: auto;
+            line-height: 1.5;
+        }
+        
+        main {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+            padding: 8px 16px 140px;
+            max-width: 640px;
+            width: 100%;
+            margin-inline: auto;
+        }
+        /* Deck status strip */
+        
+        .deck-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.18);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            margin-bottom: 18px;
+        }
+        
+        .deck-count {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        
+        .deck-count .num {
+            font-family: 'Fraunces', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gold-bright);
+            font-variant-numeric: tabular-nums;
+        }
+        
+        .deck-count .label {
+            font-size: 12px;
+            color: rgba(245, 239, 224, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        
+        .reset-btn {
+            background: none;
+            border: 1px solid var(--line);
+            color: rgba(245, 239, 224, 0.75);
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 8px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s, background 0.2s;
+        }
+        
+        .reset-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold-bright);
+        }
+        
+        .reset-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        /* Upload zone */
+        
+        .upload-zone {
+            border: 1.5px dashed rgba(201, 162, 39, 0.5);
+            border-radius: var(--radius);
+            padding: 26px 16px;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.02);
+            transition: border-color 0.2s, background 0.2s;
+            margin-bottom: 22px;
+        }
+        
+        .upload-zone:hover,
+        .upload-zone.dragover {
+            border-color: var(--gold-bright);
+            background: rgba(201, 162, 39, 0.07);
+        }
+        
+        .upload-zone svg {
+            width: 26px;
+            height: 26px;
+            stroke: var(--gold-bright);
+            margin-bottom: 10px;
+        }
+        
+        .upload-zone .upload-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ivory);
+        }
+        
+        .upload-zone .upload-hint {
+            font-size: 12px;
+            color: rgba(245, 239, 224, 0.5);
+            margin-top: 4px;
+        }
+        
+        #file-input {
+            display: none;
+        }
+        /* Card grid — face-down deck */
+        
+        .grid-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(245, 239, 224, 0.55);
+        }
+        
+        .grid-heading::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+            gap: 10px;
+        }
+        
+        .card-back {
+            aspect-ratio: 5/7;
+            border-radius: 8px;
+            position: relative;
+            background: repeating-linear-gradient(135deg, var(--felt-dark) 0 6px, var(--felt) 6px 12px);
+            border: 1px solid rgba(201, 162, 39, 0.4);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: dealIn 0.35s ease backwards;
+        }
+        
+        .card-back::before {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border: 1px solid rgba(201, 162, 39, 0.55);
+            border-radius: 5px;
+        }
+        
+        .card-back .diamond {
+            width: 16px;
+            height: 16px;
+            background: var(--gold);
+            opacity: 0.85;
+            transform: rotate(45deg);
+            border-radius: 2px;
+        }
+        
+        .card-back .remove-x {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--ink);
+            border: 1px solid var(--gold);
+            color: var(--gold-bright);
+            font-size: 12px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        
+        .card-back:hover .remove-x {
+            opacity: 1;
+        }
+        
+        @keyframes dealIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.92);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .empty-msg {
+            text-align: center;
+            padding: 26px 10px;
+            color: rgba(245, 239, 224, 0.4);
+            font-size: 13px;
+            font-style: italic;
+            font-family: 'Fraunces', serif;
+        }
+        /* Draw button — fixed bottom */
+        
+        .draw-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 5;
+            padding: 16px 20px calc(18px + env(safe-area-inset-bottom));
+            background: linear-gradient(to top, var(--felt-dark) 55%, transparent);
+            display: flex;
+            justify-content: center;
+        }
+        
+        .draw-btn {
+            width: 100%;
+            max-width: 420px;
+            background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+            color: var(--ink);
+            border: none;
+            border-radius: 999px;
+            padding: 16px 20px;
+            font-family: 'Fraunces', serif;
+            font-weight: 700;
+            font-size: 17px;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(201, 162, 39, 0.35), 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        
+        .draw-btn:active {
+            transform: scale(0.97);
+        }
+        
+        .draw-btn:disabled {
+            background: rgba(245, 239, 224, 0.15);
+            color: rgba(245, 239, 224, 0.4);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+        /* Fullscreen reveal overlay */
+        
+        .reveal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(5, 20, 14, 0.98);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            padding: 24px;
+        }
+        
+        .reveal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .reveal-image-container {
+            width: min(92vw, 500px);
+            max-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .reveal-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 14px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+            opacity: 1;
+            transition: opacity 0.15s ease;
+        }
+        
+        .reveal-image-container img.loading {
+            opacity: 0;
+        }
+        
+        .reveal-hint {
+            position: absolute;
+            bottom: 40px;
+            font-size: 13px;
+            color: rgba(245, 239, 224, 0.5);
+            text-align: center;
+            font-style: italic;
+            animation: fadeInHint 0.8s ease 0.5s backwards;
+        }
+        
+        @keyframes fadeInHint {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        /* Toast for empty deck */
+        
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 110px;
+            transform: translateX(-50%) translateY(10px);
+            background: var(--ink);
+            color: var(--ivory);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            border: 1px solid var(--gold);
+            z-index: 60;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s, transform 0.25s;
+            white-space: nowrap;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        @media (prefers-reduced-motion: reduce) {
+            .card-back,
+            .reveal-card,
+            .reveal-label,
+            .reveal-close,
+            .toast {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+        
+        @media (min-width:600px) {
+            .card-grid {
+                grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Pescata libera</h1>
+    </header>
+
+    <main>
+        <div class="deck-status">
+            <div class="deck-count">
+                <span class="num" id="deck-num">0</span>
+                <span class="label">carte nel mazzo</span>
+            </div>
+            <button class="reset-btn" id="reset-btn" disabled>Nuovo mazzo</button>
+        </div>
+
+        <div class="upload-zone" id="upload-zone">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 16V4M12 4l-4 4M12 4l4 4"/>
+      <path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+    </svg>
+            <div class="upload-title">Aggiungi immagini al mazzo</div>
+            <div class="upload-hint">Tocca per scegliere i file, o trascinali qui</div>
+            <input type="file" id="file-input" accept="image/*" multiple>
+        </div>
+
+        <div class="grid-heading">Carte pronte</div>
+        <div class="card-grid" id="card-grid">
+        </div>
+    </main>
+
+    <div class="draw-bar">
+        <button class="draw-btn" id="draw-btn" disabled>Pesca una carta</button>
+    </div>
+
+    <div class="reveal-overlay" id="reveal-overlay">
+        <div class="reveal-image-container">
+            <img id="reveal-img" src="" alt="Carta pescata">
+        </div>
+        <p class="reveal-hint">Tocca per tornare al mazzo</p>
+    </div>
+
+    <div class="toast" id="toast">Il mazzo è vuoto</div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
